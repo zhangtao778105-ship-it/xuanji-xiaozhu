@@ -140,10 +140,9 @@ def guanyin_page():
 
 @app.route('/guanyin/result', methods=['POST'])
 def guanyin_result():
-    reading = DeferredReading()
-    result = guanyin.full_draw(ai=reading)
+    result = guanyin.full_draw()
     lot = result['lot']
-    return render_reading('guanyin_result.html', reading,
+    return render_template('guanyin_result.html',
                            site_title=config.SITE_TITLE,
                            priest_name=config.PRIEST_NAME,
                            result=result,

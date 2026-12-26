@@ -2,7 +2,7 @@
 {% block title %}签文 — 观音灵签{% endblock %}
 
 {% block content %}
-<h1 class="page-title">观音灵签</h1>
+<h1 class="page-title">🏮 观音灵签</h1>
 
 <!-- 签文 -->
 <div class="card">
@@ -59,6 +59,12 @@
 <!-- 签文详细解读 -->
 <div class="card mt-16">
     <div class="card-title">凤年真人详解</div>
+    {% if result.ai_commentary %}
+    <div class="interp-block">
+        <div class="interp-source">AI 智能解签</div>
+        <div class="interp-text" style="line-height:2.2;white-space:pre-line">{{ result.ai_commentary }}</div>
+    </div>
+    {% else %}
     <div class="interp-block">
         <div class="interp-text" style="line-height:2.2">
             {% if result.static_judgment %}
@@ -79,11 +85,8 @@
             <strong>签诗禅解：</strong>{{ lot.poem | replace('\n', '；') }} 此诗寓意深远，道友可反复吟咏，体悟其中玄机。菩萨以此诗点化，望道友以智慧观之，以平常心待之。
         </div>
     </div>
+    {% endif %}
 </div>
-
-{% endblock %}
-
-{% block actions %}
 
 <div class="text-center mt-24">
     <a href="/guanyin" class="btn btn-secondary">再求一签</a>

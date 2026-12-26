@@ -6,6 +6,7 @@ from datetime import date
 from unittest.mock import patch
 
 from app import app
+from ai_interpreter import AIInterpreter, DeferredReading
 
 
 class WebTests(unittest.TestCase):
@@ -61,11 +62,39 @@ class WebTests(unittest.TestCase):
                 self.assertNotIn('class="pending"', html)
 
     @patch.dict(os.environ, {"AI_API_ENABLED": "true", "DEEPSEEK_API_KEY": "mock"})
+    @patch("ai_interpreter.AIInterpreter.interpret")
+    def test_old_deployment_stays_static(self, interpret):
+        os.environ.pop("XUANJI_READING_MODE", None)
+        self.assertFalse(AIInterpreter().enabled)
+        self.assertFalse(DeferredReading().enabled)
+        with patch("ai_interpreter._interpreter", None):
+            for path in ('/guanyin/result', '/iching/result', '/liuren/result',
+                         '/bazi/result', '/api/iching/full'):
+                response = self.client.post(path)
+                self.assertEqual(response.status_code, 200)
+                html = response.get_data(as_text=True)
+                self.assertNotIn('class="pending"', html)
+                self.assertNotIn("AI 智能解签", html)
+                self.assertNotIn("排盘出错", html)
+            interpret.assert_not_called()
+
+    def test_guanyin_flow(self):
+        intro = self.client.get('/guanyin').get_data(as_text=True)
+        self.assertIn("诚心默念所问，摇动签筒求签", intro)
+        self.assertIn("4. 若三次未得圣杯，此签仅供参考。", intro)
+        self.assertIn("摇动签筒 · 求取灵签", intro)
+        with patch("guanyin.toss_jiaobei", return_value=("笑杯", "两面皆正")) as toss:
+            html = self.client.post("/guanyin/result").get_data(as_text=True)
+            self.assertEqual(toss.call_count, 3)
+            for text in ("签文详解", "掷筊确认", "签诗禅解", "再求一签", "返回首页"):
+                self.assertIn(text, html)
+
+    @patch.dict(os.environ, {"XUANJI_READING_MODE": "ai", "AI_API_ENABLED": "true", "DEEPSEEK_API_KEY": "mock"})
     @patch('ai_interpreter.get_interpreter')
     def test_result_precedes_model_call(self, interpreter):
         ai = interpreter.return_value.interpret
         ai.return_value = '详解 <tag>'
-        for module in ('iching', 'guanyin', 'liuren', 'bazi'):
+        for module in ('iching', 'liuren', 'bazi'):
             with self.subTest(module=module):
                 ai.reset_mock()
                 response = self.client.post('/' + module + '/result', buffered=False)
@@ -85,10 +114,10 @@ class WebTests(unittest.TestCase):
                 self.assertEqual(ai.call_args.args[0], module)
                 response.close()
 
-    @patch.dict(os.environ, {"AI_API_ENABLED": "true", "DEEPSEEK_API_KEY": "mock"})
+    @patch.dict(os.environ, {"XUANJI_READING_MODE": "ai", "AI_API_ENABLED": "true", "DEEPSEEK_API_KEY": "mock"})
     @patch('ai_interpreter.get_interpreter', side_effect=TimeoutError)
     def test_model_timeout(self, _):
-        html = self.client.post('/guanyin/result').get_data(as_text=True)
-        self.assertIn('签文详解', html)
+        html = self.client.post('/iching/result').get_data(as_text=True)
+        self.assertIn('卦象详解', html)
         self.assertIn('暂时无法获取', html)
         self.assertIn('</html>', html)

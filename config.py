@@ -33,6 +33,15 @@ SITE_TITLE = "玄机小筑"
 
 # AI 配置（从环境变量读取）
 AI_API_KEY = os.environ.get("DEEPSEEK_API_KEY", "")
-AI_API_ENABLED = os.environ.get("AI_API_ENABLED", "true").lower() == "true"
+
+
+def ai_enabled():
+    """旧部署即使仍有密钥和旧开关，也默认只读本地文案。"""
+    return (os.environ.get("XUANJI_READING_MODE", "static").strip().lower() == "ai"
+            and os.environ.get("AI_API_ENABLED", "false").strip().lower() == "true"
+            and bool(os.environ.get("DEEPSEEK_API_KEY", "").strip()))
+
+
+AI_API_ENABLED = ai_enabled()
 AI_API_MODEL = os.environ.get("AI_API_MODEL", "deepseek-chat")
 AI_CACHE_TTL_DAYS = int(os.environ.get("AI_CACHE_TTL_DAYS", "90"))

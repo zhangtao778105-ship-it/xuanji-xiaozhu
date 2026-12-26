@@ -6,7 +6,7 @@ AI 道长在线占卜 Web 应用（Flask）。道长：凤年真人。
 
 - 周易金钱卦、观音灵签、每日运势、八字命盘、大六壬、风水百科、玄学百科
 - 节气提醒：节气当天首页展示节气卡片（养生建议 / 开运指引 / 五行 / 吉方 / 幸运色）
-- AI 解释引擎（DeepSeek API，可降级到静态模板）
+- 所有解读默认使用本地文案。保留 DeepSeek 接口，默认不向模型发送请求。
 
 ## 本地运行
 
@@ -22,7 +22,7 @@ python app.py
 ## 交互与测试
 
 - 手机端使用折叠菜单。掷币请求超过 10 秒可重试当前一爻，已完成的爻保留在当前页面内。刷新会重新开始。
-- 金钱卦、观音灵签、八字和大六壬的 HTML 结果页先输出基础内容，再在同一次 HTTP 响应中追加 AI 详解。代理需允许流式传输。模型未启用时直接显示基础解读，模型超时也不影响之前输出的内容。此优化不会缩短模型自身计算时间。
+- 仅在主动启用 AI 后，金钱卦、八字和大六壬的 HTML 结果页先输出基础内容，再在同一次 HTTP 响应中追加 AI 详解。代理需允许流式传输。模型未启用时直接显示基础解读，模型超时也不影响之前输出的内容。此优化不会缩短模型自身计算时间。
 - 首页按屏幕宽度选择 WebP 配图。模板引用的 CSS、JS 和图片使用带版本的链接，浏览器可缓存 7 天。掷币和提交结果不缓存。
 - 在仓库根目录执行 `python -m unittest discover -s tests -v` 运行离线回归测试，使用模拟模型，无需配置密钥。
 
@@ -32,7 +32,7 @@ python app.py
   - Start Command：`gunicorn app:app --bind 0.0.0.0:$PORT`
   - Render 监听 `main` 分支，本地推送需同时更新 `master` 和 `main`
   - 账号注意：Render 绑定账号需为仓库 collaborator，auto-deploy 才能触发
-- 环境变量：`DEEPSEEK_API_KEY`、`CACHE_DIR=/tmp/cache`（可选 `AI_API_ENABLED`、`AI_API_MODEL`、`AI_CACHE_TTL_DAYS`、`AI_API_TIMEOUT`、`AI_API_MAX_RETRIES`）
+- 静态模式无需配置密钥。即使服务器保留旧密钥和旧开关，也默认使用静态文案。只有显式设置 `XUANJI_READING_MODE=ai`、`AI_API_ENABLED=true` 和有效的 `DEEPSEEK_API_KEY` 并重启服务，才会启用预留的模型接口。
 - 其他部署方式：腾讯云 SCF（要求 9000 端口，部署包内 `scf_bootstrap` 已设 `PORT=9000`）、fly.io（`fly.toml`，internal_port 9090）、Dockerfile（EXPOSE 9090）
 
 ## 可用性：免费实例休眠与保活

@@ -18,6 +18,8 @@ import time
 from datetime import datetime, timezone
 from pathlib import Path
 
+from config import ai_enabled
+
 # ============================================================
 # 常量
 # ============================================================
@@ -124,13 +126,12 @@ class AIInterpreter:
 
         # 读取环境变量（优先 .env，其次系统环境变量）
         api_key = os.environ.get("DEEPSEEK_API_KEY", "")
-        enabled = os.environ.get("AI_API_ENABLED", "").lower()
         model = os.environ.get("AI_API_MODEL", "deepseek-chat")
 
         self._api_key = api_key
         self._model = model
 
-        if not api_key or enabled == "false":
+        if not ai_enabled():
             self._enabled = False
             return
 
@@ -469,8 +470,7 @@ class DeferredReading:
 
     def __init__(self):
         self.pending = None
-        self.enabled = (bool(os.environ.get("DEEPSEEK_API_KEY"))
-                        and os.environ.get("AI_API_ENABLED", "true").lower() != "false")
+        self.enabled = ai_enabled()
 
     def interpret(self, module, data):
         self.pending = (module, data)

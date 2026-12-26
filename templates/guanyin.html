@@ -2,9 +2,20 @@
 {% block title %}观音灵签{% endblock %}
 
 {% block content %}
-<h1 class="page-title">观音灵签</h1>
-<p class="page-subtitle">静心默念所问之事，摇动签筒求一签。</p>
-<form class="card ritual" id="drawForm" method="post" action="/guanyin/result">
+<h1 class="page-title">🏮 观音灵签</h1>
+<p class="page-subtitle">诚心默念所问，摇动签筒求签</p>
+
+<div class="card instructions">
+    <div class="card-title">求签须知</div>
+    <p style="color:var(--text-light);font-size:0.9rem">
+        1. 先在心中默念所问之事，以及姓名、生辰、住址。<br>
+        2. 心诚则灵，切勿儿戏。<br>
+        3. 抽得签后，需掷筊请观音菩萨确认（一正一反为圣杯）。<br>
+        4. 若三次未得圣杯，此签仅供参考。
+    </p>
+</div>
+
+<form class="card ritual lot-draw-area" id="drawForm" method="post" action="/guanyin/result">
     <svg id="lotTube" viewBox="0 0 160 184" width="160" height="184" aria-hidden="true">
         <defs>
             <linearGradient id="lacquer">
@@ -14,11 +25,9 @@
         <ellipse cx="80" cy="73" rx="48" ry="11" fill="#301d16" stroke="#daa856" stroke-width="3"/>
         {% for angle in [-23, -15, 12, 22, -7, 6, 0] %}
         <g transform="rotate({{ angle }} 80 128)">
-            <g class="{{ 'chosen' if not angle else '' }}">
-                <rect x="74" y="{{ 17 if angle else 8 }}" width="12" height="80" rx="3" fill="#e1b369" stroke="#8c542a"/>
-                <path d="M76 25h8m-8 4h8" stroke="#993b2c" stroke-width="2"/>
-                <path d="M80 36v20" stroke="#8c542a"/>
-            </g>
+            <rect x="74" y="{{ 17 if angle else 8 }}" width="12" height="80" rx="3" fill="#e1b369" stroke="#8c542a"/>
+            <path d="M76 25h8m-8 4h8" stroke="#993b2c" stroke-width="2"/>
+            <path d="M80 36v20" stroke="#8c542a"/>
         </g>
         {% endfor %}
         <path d="M32 73Q80 95 128 73L120 161Q80 179 40 161Z" fill="url(#lacquer)" stroke="#e9c281" stroke-width="2"/>
@@ -28,9 +37,4 @@
     <p role="status">签筒之中，百签待取</p>
     <button class="btn btn-primary btn-large" id="drawBtn">摇动签筒 · 求取灵签</button>
 </form>
-<details class="card instructions">
-    <summary>求签与掷筊说明</summary>
-    <p>求签前可在心中默念姓名、生辰与所问之事，无需填写个人信息。</p>
-    <p>抽签后会自动掷筊，最多三次。一正一反为圣杯，两正为笑杯，两反为阴杯。若三次未得圣杯，签文仅供参考。</p>
-</details>
 {% endblock %}

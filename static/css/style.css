@@ -910,10 +910,20 @@ input,select,button{accent-color:var(--gold)}
 .progress .yang i{background:currentColor}
 .progress .yin i{background:linear-gradient(to right,currentColor 40%,transparent 40% 60%,currentColor 60%)}
 #lotTube{display:block;margin:0 auto;overflow:visible;transform-origin:50% 87%}
-.drawing #lotTube{animation:draw .55s ease-in-out}
-.drawing .chosen{animation:lift .3s ease-out .45s forwards}
-@keyframes draw{0%,100%{transform:none}20%,60%{transform:rotate(-10deg)}40%,80%{transform:rotate(10deg)}}
-@keyframes lift{to{transform:translateY(-24px)}}
+.lot-draw-area{padding:18px 28px 24px}
+.lot-draw-area [role=status]{margin:8px 0 16px;color:var(--text-light)}
+.drawing #lotTube{animation:tubeShake 2s ease-out}
+@keyframes tubeShake {
+    0%,100% { transform: rotate(0deg); }
+    10% { transform: rotate(-10deg); }
+    20% { transform: rotate(10deg); }
+    30% { transform: rotate(-8deg); }
+    40% { transform: rotate(8deg); }
+    50% { transform: rotate(-5deg); }
+    60% { transform: rotate(5deg); }
+    70% { transform: rotate(-3deg); }
+    80% { transform: rotate(3deg); }
+}
 .ai-text{white-space:pre-line;line-height:2}
 .pending{color:var(--text-light)}
 .pending:has(+ *){display:none}

@@ -110,30 +110,17 @@
 
     function initDraw(form) {
         const button = byId('drawBtn');
-        const status = form.querySelector('[role=status]');
-        const label = button.textContent;
-        const initial = status.textContent;
         form.addEventListener('submit', async event => {
             event.preventDefault();
             if (button.disabled) return;
-            if (!navigator.onLine) {
-                status.textContent = '网络已断开，请联网后重试。';
-                return;
-            }
             button.disabled = true;
             form.classList.add('drawing');
-            status.textContent = '签筒轻摇，静候一签…';
-            button.textContent = '正在求签…';
-            await delay(850);
-            status.textContent = '已出签，正在掷筊确认…';
+            await new Promise(resolve => setTimeout(resolve, 2000));
+            form.classList.remove('drawing');
             form.submit();
         });
         window.addEventListener('pageshow', event => {
-            if (!event.persisted) return;
-            button.disabled = false;
-            form.classList.remove('drawing');
-            button.textContent = label;
-            status.textContent = initial;
+            if (event.persisted) button.disabled = false;
         });
     }
 
