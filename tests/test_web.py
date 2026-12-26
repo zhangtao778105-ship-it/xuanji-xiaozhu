@@ -16,6 +16,12 @@ class WebTests(unittest.TestCase):
         self.addCleanup(env.stop)
         self.client = app.test_client()
 
+    def test_deployment_version(self):
+        with patch.dict(os.environ, {"RENDER_GIT_COMMIT": "a" * 40}):
+            health = self.client.get("/healthz").get_json()
+            self.assertEqual(health["commit"], "a" * 40)
+            self.assertEqual(health["status"], "ok")
+
     def test_pages(self):
         for page in ("", "bazi", "liuren", "daily", "guanyin", "iching", "fengshui",
                      "encyclopedia", "encyclopedia/五行", "search", "search?q=五行"):

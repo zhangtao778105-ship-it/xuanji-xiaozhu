@@ -1,0 +1,63 @@
+name: Render deploy
+
+on:
+  push:
+    branches: [main]
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: xuanji-render-main
+  cancel-in-progress: true
+
+jobs:
+  check:
+    if: github.repository == 'zhangtao778105-ship-it/xuanji-xiaozhu' && github.ref == 'refs/heads/main'
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - name: Run offline tests
+        run: |
+          python3 -m pip install -r requirements.txt
+          python3 -m unittest discover -s tests -v
+
+  deploy:
+    needs: check
+    runs-on: ubuntu-latest
+    timeout-minutes: 12
+    steps:
+      - name: Check native deployment, then use Render deploy hook if configured
+        env:
+          RENDER_DEPLOY_HOOK_URL: ${{ secrets.RENDER_DEPLOY_HOOK_URL }}
+        run: |
+          set -euo pipefail
+          live() {
+            curl --fail --silent --max-time 8 "https://xuanji-xiaozhu.onrender.com/healthz?commit=$GITHUB_SHA" |
+              jq -e --arg sha "$GITHUB_SHA" '.status == "ok" and .commit == $sha' >/dev/null
+          }
+          # Give Render's native GitHub integration a chance to finish first.
+          for i in {1..6}; do
+            if live; then echo "Already live: $GITHUB_SHA"; exit 0; fi
+            sleep 15
+          done
+          if [[ -z "$RENDER_DEPLOY_HOOK_URL" ]]; then
+            echo "::error::Native deploy not confirmed. Set the repository secret RENDER_DEPLOY_HOOK_URL."
+            exit 1
+          fi
+          if [[ "$RENDER_DEPLOY_HOOK_URL" != 'https://api.render.com/deploy/srv-d9g2eaj7uimc73e7mrbg?key='* ]]; then
+            echo "::error::Unexpected Render service or deploy hook format."
+            exit 1
+          fi
+          # The hook deploys the current main branch, so a stale run cannot roll back a newer push.
+          curl --fail --silent --max-time 30 --request POST --output /dev/null "$RENDER_DEPLOY_HOOK_URL"
+          for i in {1..20}; do
+            sleep 15
+            if live; then echo "Live: $GITHUB_SHA"; exit 0; fi
+          done
+          echo "::error::Render did not report the expected main commit in time."
+          exit 1

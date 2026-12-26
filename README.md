@@ -31,7 +31,8 @@ python app.py
 - **Render**：`https://xuanji-xiaozhu.onrender.com`
   - Start Command：`gunicorn app:app --bind 0.0.0.0:$PORT`
   - Render 监听 `main` 分支，本地推送需同时更新 `master` 和 `main`
-  - 账号注意：Render 绑定账号需为仓库 collaborator，auto-deploy 才能触发
+  - 在仓库所有者的 GitHub 账号中确认 Render App 已获该仓库的访问权限。
+  - `.github/workflows/render-deploy.yml` 仅监听本仓库的 `main`，先跑离线测试，再从 `/healthz` 核对线上提交。Render 原生部署未生效时，使用仓库 Actions secret `RENDER_DEPLOY_HOOK_URL` 触发部署并复查版本。首次配置时将现有 Render 服务 Settings → Deploy Hook 中的完整网址保存为同名 GitHub 仓库密钥，不要写入代码、日志或聊天。
 - 静态模式无需配置密钥。即使服务器保留旧密钥和旧开关，也默认使用静态文案。只有显式设置 `XUANJI_READING_MODE=ai`、`AI_API_ENABLED=true` 和有效的 `DEEPSEEK_API_KEY` 并重启服务，才会启用预留的模型接口。
 - 其他部署方式：腾讯云 SCF（要求 9000 端口，部署包内 `scf_bootstrap` 已设 `PORT=9000`）、fly.io（`fly.toml`，internal_port 9090）、Dockerfile（EXPOSE 9090）
 

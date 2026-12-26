@@ -5,6 +5,34 @@
 <h1 class="page-title">每日运势</h1>
 <p class="page-subtitle">{{ today.strftime('%Y年%m月%d日') }} · {{ fortune.day_ganzhi }}日</p>
 
+<section class="card day-guide" aria-labelledby="today">
+    <h2 class="card-title" id="today">今日宜忌</h2>
+    <div class="day-row" id="todoList">
+        <strong>宜</strong>
+        {% for item in fortune.yi.split('、') if item %}
+        <button type="button" aria-pressed="false" class="todo-item" data-todo="{{ item }}">
+            <span class="todo-circle" aria-hidden="true"></span>
+            <span class="todo-item-text">{{ item }}</span>
+        </button>
+        {% endfor %}
+    </div>
+    <div class="day-row avoid">
+        <strong>忌</strong>
+        {% for item in fortune.ji.split('、') if item %}
+        <span>{{ item }}</span>
+        {% endfor %}
+    </div>
+    <p class="day-hint">点一下宜做的事即可打卡</p>
+    <div class="day-notes">
+        {% if fortune.direction %}
+        <a href="#direction">吉方　{{ fortune.direction.primary }}{% if fortune.direction.secondary %}、{{ fortune.direction.secondary }}{% endif %}　↓</a>
+        {% endif %}
+        {% if fortune.lucky_colors %}
+        <span>幸运色　{{ fortune.lucky_colors | join('、') }}</span>
+        {% endif %}
+    </div>
+</section>
+
 <div class="intro-card card">
     <p class="greeting" style="font-size:0.95rem">{{ intro }}</p>
 </div>
@@ -65,48 +93,9 @@
     <p class="interp-text">{{ fortune.hexagram.gua_ci }}</p>
 </div>
 
-<!-- 今日宜忌 -->
-<div class="card mt-16">
-    <div class="card-title">今日宜忌</div>
-    <div class="interp-block">
-        {% if fortune.yi %}
-        <div style="margin-bottom:12px">
-            <span style="color:#4caf50;font-weight:bold">✔ 宜：</span>
-            <div class="todo-list" id="todoList">
-                {% for item in fortune.yi.split('、') %}
-                {% if item %}
-                <button type="button" aria-pressed="false" class="todo-item" data-todo="{{ item }}">
-                    <span class="todo-circle"></span>
-                    <span class="todo-item-text">{{ item }}</span>
-                </button>
-                {% endif %}
-                {% endfor %}
-            </div>
-            <div style="margin-top:8px;color:var(--text-light);font-size:0.8rem">
-                点选已完成的事项，再点一次撤销。
-            </div>
-        </div>
-        {% endif %}
-        {% if fortune.ji %}
-        <div style="margin-bottom:12px">
-            <span style="color:#f44336;font-weight:bold">✘ 忌：</span>
-            <span style="color:var(--text)">{{ fortune.ji }}</span>
-        </div>
-        {% endif %}
-        {% if fortune.lucky_colors and fortune.lucky_colors|length > 0 %}
-        <div>
-            <span style="color:#ff9800;font-weight:bold">🎨 幸运颜色：</span>
-            {% for c in fortune.lucky_colors %}
-            <span class="badge" style="background:var(--gold);color:#1a1a1a;margin:0 2px">{{ c }}</span>
-            {% endfor %}
-        </div>
-        {% endif %}
-    </div>
-</div>
-
 <!-- 方位指引 -->
 {% if fortune.direction %}
-<div class="card mt-16">
+<div class="card mt-16" id="direction">
     <div class="card-title">🧭 方位指引</div>
     <div class="direction-box" style="
         background: linear-gradient(135deg, rgba(255,215,0,0.08), rgba(255,215,0,0.02));

@@ -31,10 +31,30 @@ class DailyTests(unittest.TestCase):
         self.assertEqual(counts, {"上吉": 35, "上": 62, "中上": 97,
                                   "平": 77, "下": 47, "凶": 47})
 
+    def check_terms(self, yi, ji):
+        terms = yi.split("、") + ji.split("、")
+        self.assertEqual(len(yi.split("、")), 3)
+        self.assertEqual(len(ji.split("、")), 3)
+        self.assertEqual(len(set(terms)), 6)
+        self.assertTrue(all(len(term) == 2 for term in terms))
+        self.assertTrue({"出门", "购物"}.issubset(terms))
+        self.assertTrue({"婚嫁", "嫁娶", "结婚", "搬家", "入宅", "订婚"}.isdisjoint(terms))
+
+    def test_all_variants_and_special_days(self):
+        daily._load()
+        for group in daily._DAILY_FORTUNES:
+            for v in group["variants"]:
+                self.check_terms(v["yi"], v["ji"])
+        for level in ("上吉", "上", "中上", "平", "下", "凶"):
+            self.check_terms(*daily._default_yi_ji(level)[:2])
+        for day in (date(2026, 7, 12), date(2026, 8, 6), date(2026, 8, 8), date(2026, 11, 6)):
+            f = daily.daily_fortune(day)
+            self.check_terms(f["yi"], f["ji"])
+
     def test_daily_page(self):
         with patch("daily._today", return_value=date(2026, 12, 26)):
             html = app.test_client().get("/daily").get_data(as_text=True)
-        for text in ("今日宜忌", 'data-todo="联系旧友"', "夜归独行",
+        for text in ("今日宜忌", 'data-todo="聊天"', "购物",
                      "今日吉方", "东北", "办公桌宜朝向北方"):
             self.assertIn(text, html)
 

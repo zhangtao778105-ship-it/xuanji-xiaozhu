@@ -839,14 +839,39 @@ button:disabled{opacity:.78;cursor:wait}
 }
 
 /* --- 每日运势：宜项打卡 --- */
-.todo-list{display:flex;flex-wrap:wrap;gap:10px;margin-top:10px}
-.todo-item{display:inline-flex;font-family:inherit;min-height:44px;align-items:center;gap:7px;padding:7px 14px;border-radius:22px;border:1px solid rgba(76,175,80,0.35);background:rgba(76,175,80,0.07);color:var(--text);cursor:pointer;user-select:none;transition:all 0.2s;font-size:0.9rem}
-.todo-item:active{transform:scale(0.95)}
-.todo-circle{width:19px;height:19px;border-radius:50%;border:2px solid rgba(76,175,80,0.75);display:inline-flex;align-items:center;justify-content:center;flex-shrink:0;transition:all 0.2s}
-.todo-circle::after{content:''}
-.todo-item.todo-done{background:rgba(76,175,80,0.2);border-color:#4caf50}
-.todo-item.todo-done .todo-circle{background:#4caf50;border-color:#4caf50}
-.todo-item.todo-done .todo-circle::after{content:'✓';color:#fff;font-size:12px;font-weight:bold}
+.day-row{
+    display:grid;
+    grid-template-columns:1.6em repeat(3,minmax(0,1fr));
+    align-items:center;
+    gap:clamp(5px,1.5vw,14px);
+    margin-top:12px;
+    color:#94d6ae;
+}
+.day-row strong{font:600 1.28rem var(--display);text-align:center}
+.day-row.avoid{color:#ffaf96}
+.todo-item,.day-row.avoid span{
+    display:flex;
+    align-items:center;
+    justify-content:center;
+    min-height:46px;
+    padding:0;
+    border:1px solid #88c99b55;
+    border-radius:9px;
+    color:inherit;
+    background:#4caf5012;
+    font:inherit;
+    gap:6px;
+    white-space:nowrap;
+}
+.day-row.avoid span{background:#d2634810;border-color:#d6765840}
+.day-hint{font-size:.8rem;color:var(--text-light);margin:12px 0}
+.day-notes{border-top:1px solid var(--border);display:flex;flex-wrap:wrap;column-gap:26px;align-items:center;font-size:.9rem;color:var(--text)}
+.day-notes a{color:var(--gold);text-decoration:none;display:inline-flex;align-items:center;min-height:44px}
+.day-notes a:hover{text-decoration:underline}
+.todo-circle{width:16px;height:16px;border-radius:50%;border:1px solid currentColor;display:grid;place-items:center}
+.todo-item.todo-done{background:#448b5033}
+.todo-item.todo-done .todo-circle{background:#94d6ae}
+.todo-item.todo-done .todo-circle::after{content:'✓';color:#11392b;font:bold 12px/1 sans-serif}
 .todo-item.todo-done .todo-item-text{text-decoration:line-through;color:var(--text-light)}
 
 /* --- 每日运势：凤年真人寄语 --- */

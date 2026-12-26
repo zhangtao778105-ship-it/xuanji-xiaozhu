@@ -59,6 +59,7 @@ def render_reading(template, reading, **context):
 def healthz():
     return jsonify({
         'status': 'ok',
+        'commit': os.environ.get('RENDER_GIT_COMMIT', ''),
         'site': config.SITE_TITLE,
         'time': datetime.now().isoformat(timespec='seconds'),
     })
