@@ -9,7 +9,7 @@
 
 <div class="search-bar" style="margin: 24px 0">
     <form action="/search" method="GET" style="display:flex;gap:8px;width:100%">
-        <input class="form-input" type="text" name="q" placeholder="搜索玄学百科中的所有内容..."
+        <input class="form-input" type="search" name="q" aria-label="搜索百科" placeholder="搜索玄学百科中的所有内容..."
                style="flex:1;height:48px;font-size:1rem;border-radius:12px">
         <button type="submit" class="btn btn-primary" style="border-radius:12px;padding:0 24px;font-size:1rem">搜索</button>
     </form>
@@ -39,7 +39,7 @@
         <h3 class="enc-card-title">{{ cat }}</h3>
         <p class="enc-card-desc">{{ meta.desc }}</p>
         <div class="enc-card-footer">
-            <span>{{ meta.desc[:16] }}...</span>
+            <span>阅读条目</span>
             <span class="enc-card-arrow">→</span>
         </div>
     </a>

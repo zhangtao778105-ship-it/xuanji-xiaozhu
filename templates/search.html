@@ -3,16 +3,24 @@
 
 {% block content %}
 <h1 class="page-title">
-    {% if is_search %}🔍 {{ topic }}{% else %}📚 {{ topic }}{% endif %}
+    {{ topic }}
 </h1>
 
 <!-- 搜索栏 -->
 <div class="search-bar">
     <form action="/search" method="GET" style="display:flex;gap:8px;width:100%">
-        <input class="form-input" type="text" name="q" placeholder="搜索玄学知识..." value="{{ topic if is_search else '' }}" style="flex:1">
+        <input class="form-input" type="search" aria-label="搜索关键词" name="q" {% if not query %}autofocus{% endif %} placeholder="搜索玄学知识..." value="{{ query|default('') }}" style="flex:1">
         <button type="submit" class="btn btn-primary">搜索</button>
     </form>
 </div>
+
+{% if is_search and not query %}
+<div class="quick-search">
+    {% for word in ['五行','八卦','天干','地支','九宫'] %}
+    <a href="{{ url_for('search_page', q=word) }}">{{ word }}</a>
+    {% endfor %}
+</div>
+{% endif %}
 
 <!-- 分类内容（通用渲染） -->
 {% if content %}
@@ -115,7 +123,7 @@
         {% endfor %}
         {% if not has_results.found %}
         <div class="card mt-16 text-center">
-            <p style="color:var(--text-light)">未找到与"{{ topic }}"相关的结果。请尝试其他关键词。</p>
+            <p style="color:var(--text-light)">未找到与“{{ query }}”相关的结果。请尝试其他关键词。</p>
         </div>
         {% endif %}
     {% else %}

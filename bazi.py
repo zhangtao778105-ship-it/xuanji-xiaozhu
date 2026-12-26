@@ -403,7 +403,7 @@ def analyze_yongshen(pillars, wuxing_counts, day_gan):
 # ============================================================
 # 11. 完整排盘
 # ============================================================
-def full_bazi(birth_date, birth_hour, gender="男"):
+def full_bazi(birth_date, birth_hour, gender="男", *, ai=None):
     """
     完整八字排盘
     birth_date: date对象
@@ -472,7 +472,7 @@ def full_bazi(birth_date, birth_hour, gender="男"):
     # AI 深度详解（可插拔）
     try:
         from ai_interpreter import get_interpreter
-        ai = get_interpreter()
+        ai = ai if ai is not None else get_interpreter()
         if ai.enabled:
             ai_data = {
                 "gender": gender,

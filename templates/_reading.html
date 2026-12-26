@@ -1,0 +1,10 @@
+<section class="card ai-reading" aria-live="polite">
+    <h2 class="card-title">凤年真人 · AI 深度详解</h2>
+    <p class="pending" role="status">正在撰写详解，可先阅读上方内容…</p>
+    {% set detail = reading.resolve() %}
+    {% if detail %}
+    <div class="ai-text">{{ detail }}</div>
+    {% else %}
+    <p class="text-light">暂时无法获取 AI 详解，上方的基础解读仍可查看。</p>
+    {% endif %}
+</section>

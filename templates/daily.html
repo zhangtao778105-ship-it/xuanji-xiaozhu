@@ -2,7 +2,7 @@
 {% block title %}每日运势{% endblock %}
 
 {% block content %}
-<h1 class="page-title">📅 每日运势</h1>
+<h1 class="page-title">每日运势</h1>
 <p class="page-subtitle">{{ today.strftime('%Y年%m月%d日') }} · {{ fortune.day_ganzhi }}日</p>
 
 <div class="intro-card card">
@@ -75,15 +75,15 @@
             <div class="todo-list" id="todoList">
                 {% for item in fortune.yi.split('、') %}
                 {% if item %}
-                <span class="todo-item" data-todo="{{ item }}">
+                <button type="button" aria-pressed="false" class="todo-item" data-todo="{{ item }}">
                     <span class="todo-circle"></span>
                     <span class="todo-item-text">{{ item }}</span>
-                </span>
+                </button>
                 {% endif %}
                 {% endfor %}
             </div>
             <div style="margin-top:8px;color:var(--text-light);font-size:0.8rem">
-                👆 点圆圈记录今日已达成
+                点选已完成的事项，再点一次撤销。
             </div>
         </div>
         {% endif %}
@@ -165,9 +165,7 @@
 {% block extra_scripts %}
 <script>
 (function () {
-    function pad(n) { return n < 10 ? '0' + n : '' + n; }
-    var d = new Date();
-    var KEY = 'xuanji_todo_' + d.getFullYear() + '-' + pad(d.getMonth() + 1) + '-' + pad(d.getDate());
+    var KEY = 'xuanji_todo_{{ today.isoformat() }}';
     var done = {};
     try {
         for (var i = localStorage.length - 1; i >= 0; i--) {
@@ -182,7 +180,10 @@
     var items = document.querySelectorAll('#todoList .todo-item');
     items.forEach(function (it) {
         var text = it.getAttribute('data-todo');
-        if (done[text]) { it.classList.add('todo-done'); }
+        if (done[text]) {
+            it.classList.add('todo-done');
+            it.setAttribute('aria-pressed', 'true');
+        }
         it.addEventListener('click', function () {
             if (done[text]) {
                 delete done[text];
@@ -191,6 +192,7 @@
                 done[text] = true;
                 it.classList.add('todo-done');
             }
+            it.setAttribute('aria-pressed', String(!!done[text]));
             try { localStorage.setItem(KEY, JSON.stringify(done)); } catch (e) {}
         });
     });

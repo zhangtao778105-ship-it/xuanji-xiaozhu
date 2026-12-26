@@ -1,94 +1,80 @@
 {% extends "base.html" %}
-{% block title %}玄机小筑{% endblock %}
-
 {% block content %}
-<div class="intro-card card fade-in">
-    <div class="greeting">{{ greeting }}</div>
-    <div class="priest-sign">— {{ priest_name }} 稽首</div>
-</div>
+<section class="landscape">
+    <picture>
+        <source media="(max-width: 720px)" srcset="{{ asset('img/moonlight-sm.webp') }}">
+        <img src="{{ asset('img/moonlight.webp') }}" alt="" width="1620" height="540" fetchpriority="high">
+    </picture>
+    <div class="welcome">
+        <p class="almanac"><time datetime="{{ today }}">{{ today.strftime('%Y年%m月%d日') }}</time> <span>·</span> {{ ganzhi }}日</p>
+        <h1>道友，今日何问<span class="seal">凤年</span></h1>
+        <a class="daily-link" href="/daily">查看今日运势 <span aria-hidden="true">⟶</span></a>
+    </div>
+</section>
 
-<!-- 节气卡片（仅在节气当天显示） -->
 {% if jieqi %}
-<div class="card mt-16 fade-in" style="
-    background: linear-gradient(135deg, rgba(255,215,0,0.12), rgba(255,215,0,0.04));
-    border: 2px solid var(--gold);
-    box-shadow: 0 4px 20px rgba(255,215,0,0.15);
-">
-    <div class="card-title" style="color: var(--gold); font-size: 1.3rem;">
-        {{ jieqi.title }}
-    </div>
-
-    <div style="text-align: center; margin: 16px 0;">
-        <div style="font-size: 3rem; margin: 8px 0;">{{ jieqi.emoji }}</div>
-        <div style="color: var(--text-light); font-size: 0.95rem; line-height: 1.8;">
-            {{ jieqi.greeting }}
-        </div>
-    </div>
-
-    <div style="margin-top: 20px; padding-top: 16px; border-top: 1px solid rgba(255,215,0,0.2);">
-        <div style="margin-bottom: 12px;">
-            <span style="color: var(--gold); font-weight: bold;">🌿 养生建议：</span>
-            <span style="color: var(--text);">{{ jieqi.health }}</span>
-        </div>
-        <div style="margin-bottom: 12px;">
-            <span style="color: var(--gold); font-weight: bold;">✨ 开运指引：</span>
-            <span style="color: var(--text);">{{ jieqi.fortune }}</span>
-        </div>
-        <div style="display: flex; gap: 16px; flex-wrap: wrap; margin-top: 12px;">
-            <span class="badge" style="background: var(--gold); color: #1a1a1a;">
-                {{ jieqi.wuxing }}气当令
-            </span>
-            <span class="badge" style="background: var(--gold); color: #1a1a1a;">
-                吉方：{{ jieqi.direction }}
-            </span>
-            <span class="badge" style="background: var(--gold); color: #1a1a1a;">
-                幸运色：{{ jieqi.color }}
-            </span>
-        </div>
-    </div>
-</div>
+<details class="season card">
+    <summary>{{ jieqi.title }}　<span>{{ jieqi.greeting }}</span></summary>
+    <p>养生建议　{{ jieqi.health }}</p>
+    <p>开运指引　{{ jieqi.fortune }}</p>
+    <p>{{ jieqi.wuxing }}气当令 · 吉方 {{ jieqi.direction }} · 幸运色 {{ jieqi.color }}</p>
+</details>
 {% endif %}
 
-<div class="menu-grid mt-24">
-    <a href="/iching" class="menu-item fade-in">
-        <span class="icon">🪙</span>
-        <span class="label">周易金钱卦</span>
-        <span class="desc">三枚铜钱，六爻成卦</span>
+<h2 class="ornament">问卜与研习</h2>
+<div class="menu-grid">
+    {% for key, label, description in [
+        ('iching','周易金钱卦','三枚铜钱，六爻成卦'),
+        ('guanyin','观音灵签','静心求签，细读签诗'),
+        ('daily','每日运势','今日卦象，宜忌一览'),
+        ('bazi','八字命盘','四柱排盘，五行分析'),
+        ('liuren','大六壬','天地盘，四课三传'),
+        ('fengshui','风水百科','八宅玄空，山水形势'),
+        ('encyclopedia','玄学百科','五行八卦，奇门梅花'),
+        ('search','全站搜索','查找术语与典籍')
+    ] %}
+    <a href="/{{ key }}" class="menu-item">
+        <svg viewBox="0 0 64 64" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="1.65" stroke-linejoin="round" stroke-linecap="round">
+            {% if key == 'iching' %}
+            <g transform="rotate(-18 23 26)">
+                <circle cx="23" cy="26" r="18"/><circle cx="23" cy="26" r="14.5"/>
+                <path d="M19 22h8v8h-8zM21 16h4m-4 20h4M13 24v4m20-4v4"/>
+            </g>
+            <g transform="rotate(18 41 39)">
+                <circle cx="41" cy="39" r="18" fill="var(--icon-bg)"/><circle cx="41" cy="39" r="14.5"/>
+                <path d="M37 35h8v8h-8zM39 29h4m-4 20h4M31 37v4m20-4v4"/>
+            </g>
+            {% elif key == 'guanyin' %}
+            <path d="m18 23-6-11 5-3 8 14m0 0L22 6l6-1 2 17m3 0 2-19 6 1-3 19m4 0 6-15 5 2-5 14"/>
+            <path d="M14 25q18-5 36 0l-4 30q-14 6-28 0zM15 29q17 5 34 0M18 51q14 5 28 0"/>
+            <path d="m32 34 7 8-7 8-7-8zM32 40v4m-2-2h4"/>
+            {% elif key == 'daily' %}
+            <rect x="9" y="13" width="46" height="42" rx="5"/>
+            <path d="M9 23h46M20 8v10M44 8v10M32 27v3m0 16v3M21 38h3m16 0h3M24 30l2 2m12 12 2 2m0-16-2 2M26 44l-2 2"/>
+            <circle cx="32" cy="38" r="5.5"/>
+            {% elif key == 'bazi' %}
+            <path d="M6 14h52M6 50h52M8 10h48M8 54h48"/>
+            {% for x in (9,22,35,48) %}
+            <path transform="translate({{ x }} 0)" d="M0 14v36m7-36v36M0 20h7m-7 24h7m-4-18v4m0 4v4"/>
+            {% endfor %}
+            {% elif key == 'liuren' %}
+            <circle cx="32" cy="32" r="25"/><circle cx="32" cy="32" r="18"/>
+            <path d="m32 14 5 13 13 5-13 5-5 13-5-13-13-5 13-5z"/>
+            <circle cx="32" cy="32" r="3"/>
+            {% for n in range(12) %}<path transform="rotate({{ n*30 }} 32 32)" d="M32 7v4"/>{% endfor %}
+            {% elif key == 'fengshui' %}
+            <path d="M3 46 20 21l9 12M17 46l23-32 21 32H3m29-21 7 3 6-6M14 30l7 2 2-5M10 51h21m8 0h16m-37 5h24"/>
+            <circle cx="18" cy="13" r="5"/><path d="M43 36h13m-8-5h12M4 39h11"/>
+            {% elif key == 'encyclopedia' %}
+            <path d="M10 14q10-5 22 3 12-8 22-3v35q-10-4-22 3-12-7-22-3zM32 17v35M6 19v35q14-4 26 2 12-6 26-2V19"/>
+            <path d="M16 21v15m5-15v20m5-18v8m12-8v15m5-17v12m5-12v20"/>
+            {% else %}
+            <circle cx="27" cy="26" r="19"/><path d="M14 26a13 13 0 0 1 13-13m12 28 15 16 5-5-16-15m0 8 4-4"/>
+            {% endif %}
+        </svg>
+        <span class="label">{{ label }}</span>
+        <span class="desc">{{ description }}</span>
     </a>
-    <a href="/guanyin" class="menu-item fade-in">
-        <span class="icon">🏮</span>
-        <span class="label">观音灵签</span>
-        <span class="desc">诚心求签，菩萨明示</span>
-    </a>
-    <a href="/daily" class="menu-item fade-in">
-        <span class="icon">📅</span>
-        <span class="label">每日运势</span>
-        <span class="desc">今日卦象，趋吉避凶</span>
-    </a>
-    <a href="/bazi" class="menu-item fade-in">
-        <span class="icon">🎋</span>
-        <span class="label">八字命盘</span>
-        <span class="desc">四柱推命，五行分析</span>
-    </a>
-    <a href="/liuren" class="menu-item fade-in">
-        <span class="icon">📖</span>
-        <span class="label">大六壬</span>
-        <span class="desc">三式之一，十二天将</span>
-    </a>
-    <a href="/fengshui" class="menu-item fade-in">
-        <span class="icon">🏠</span>
-        <span class="label">风水百科</span>
-        <span class="desc">八宅玄空，煞气化解</span>
-    </a>
-    <a href="/encyclopedia" class="menu-item fade-in">
-        <span class="icon">📚</span>
-        <span class="label">玄学百科</span>
-        <span class="desc">五行八卦，奇门梅花</span>
-    </a>
-    <a href="/search" class="menu-item fade-in">
-        <span class="icon">🔍</span>
-        <span class="label">搜索</span>
-        <span class="desc">全文检索，直达所需</span>
-    </a>
+    {% endfor %}
 </div>
 {% endblock %}

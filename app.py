@@ -10,7 +10,7 @@ try:
 except Exception:
     pass
 
-from flask import Flask, render_template, request, jsonify, redirect, url_for
+from flask import Flask, render_template, request, jsonify, url_for, stream_template
 from datetime import date, datetime
 
 import config
@@ -23,9 +23,33 @@ import fengshui
 import encyclopedia
 import priest
 import jieqi_utils
+from ai_interpreter import DeferredReading
 
 app = Flask(__name__)
 app.config['SECRET_KEY'] = 'xuanji-xiaozhu-2026'
+
+
+@app.template_global()
+def asset(filename):
+    # 资源更新后 URL 自动变化，旧页面仍可重新验证无版本的资源。
+    version = os.stat(os.path.join(app.static_folder, filename)).st_mtime_ns
+    return url_for('static', filename=filename, v=version)
+
+
+@app.after_request
+def cache_policy(response):
+    if request.endpoint == 'static' and 'v' in request.args and response.status_code == 200:
+        response.headers['Cache-Control'] = 'public, max-age=604800'
+    elif request.endpoint == 'api_toss' or request.method == 'POST':
+        response.headers['Cache-Control'] = 'no-store'
+    return response
+
+
+def render_reading(template, reading, **context):
+    if not reading.pending:
+        return render_template(template, **context)
+    return app.response_class(stream_template(template, reading=reading, **context),
+                              headers={'X-Accel-Buffering': 'no'})
 
 
 # ============================================================
@@ -45,16 +69,16 @@ def healthz():
 # ============================================================
 @app.route('/')
 def index():
-    greeting = priest.greet()
+    today = daily._today()
 
     # 获取节气信息（只在节气当天显示）
-    jieqi_data = jieqi_utils.get_current_jieqi()
+    jieqi_data = jieqi_utils.get_current_jieqi(today)
     jieqi_card = jieqi_utils.format_jieqi_card(jieqi_data)
 
     return render_template('index.html',
                            site_title=config.SITE_TITLE,
                            priest_name=config.PRIEST_NAME,
-                           greeting=greeting,
+                           today=today, ganzhi=daily.daily_ganzhi(today)[0],
                            jieqi=jieqi_card)
 
 
@@ -70,22 +94,19 @@ def iching_page():
 
 @app.route('/iching/result', methods=['POST'])
 def iching_result():
-    # 优先使用前端逐爻投币的结果
-    toss_values = []
-    for i in range(6):
-        v = request.form.get(f'toss_{i}')
-        if v is not None:
-            toss_values.append(int(v))
-    if len(toss_values) == 6:
-        result = iching.full_reading_from_values(toss_values)
+    reading = DeferredReading()
+    values = [request.form.get(f'toss_{i}') for i in range(6)]
+    if all(v is None for v in values):
+        result = iching.full_reading(ai=reading)
+    elif all(v in ('6', '7', '8', '9') for v in values):
+        result = iching.full_reading_from_values(values, ai=reading)
     else:
-        # 表单数据缺失（如直接POST），回退到随机起卦
-        result = iching.full_reading()
+        return '爻值有误，请返回并确认已完成六次掷币。', 400
 
     interp = result['interpretation']
     orig = interp.get('original', {})
 
-    return render_template('iching_result.html',
+    return render_reading('iching_result.html', reading,
                            site_title=config.SITE_TITLE,
                            priest_name=config.PRIEST_NAME,
                            result=result,
@@ -119,9 +140,10 @@ def guanyin_page():
 
 @app.route('/guanyin/result', methods=['POST'])
 def guanyin_result():
-    result = guanyin.full_draw()
+    reading = DeferredReading()
+    result = guanyin.full_draw(ai=reading)
     lot = result['lot']
-    return render_template('guanyin_result.html',
+    return render_reading('guanyin_result.html', reading,
                            site_title=config.SITE_TITLE,
                            priest_name=config.PRIEST_NAME,
                            result=result,
@@ -164,9 +186,10 @@ def bazi_result():
         gender = request.form.get('gender', '男')
 
         birth_date = date(year, month, day)
-        result = bazi.full_bazi(birth_date, hour, gender)
+        reading = DeferredReading()
+        result = bazi.full_bazi(birth_date, hour, gender, ai=reading)
 
-        return render_template('bazi_result.html',
+        return render_reading('bazi_result.html', reading,
                                site_title=config.SITE_TITLE,
                                priest_name=config.PRIEST_NAME,
                                result=result,
@@ -205,9 +228,10 @@ def liuren_result():
         hour = int(request.form.get('hour', 12))
 
         birth_date = date(year, month, day)
-        pan = liuren.full_pan(birth_date, hour)
+        reading = DeferredReading()
+        pan = liuren.full_pan(birth_date, hour, ai=reading)
 
-        return render_template('liuren_result.html',
+        return render_reading('liuren_result.html', reading,
                                site_title=config.SITE_TITLE,
                                priest_name=config.PRIEST_NAME,
                                pan=pan,
@@ -274,9 +298,10 @@ def encyclopedia_topic(topic):
 # ============================================================
 @app.route('/search')
 def search_page():
-    query = request.args.get('q', '')
+    query = request.args.get('q', '').strip()
     if not query:
-        return redirect(url_for('encyclopedia_page'))
+        return render_template('search.html', topic='全站搜索', is_search=True,
+                               priest_name=config.PRIEST_NAME, query='')
 
     enc_results = encyclopedia.search(query)
     feng_results = fengshui.search(query)
@@ -292,7 +317,7 @@ def search_page():
     return render_template('search.html',
                            site_title=config.SITE_TITLE,
                            priest_name=config.PRIEST_NAME,
-                           topic=f"搜索：{query}",
+                           topic=f"搜索：{query}", query=query,
                            content=None,
                            results=all_results,
                            is_search=True)

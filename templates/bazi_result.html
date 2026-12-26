@@ -2,7 +2,7 @@
 {% block title %}八字命盘 — 结果{% endblock %}
 
 {% block content %}
-<h1 class="page-title">🎋 命盘已排</h1>
+<h1 class="page-title">命盘已排</h1>
 <p class="page-subtitle">
     {{ result.birth_date }} · {{ result.lunar_date }}(农历) · 属{{ result.shengxiao }} · {{ result.gender }}命
 </p>
@@ -108,7 +108,7 @@
     <div class="card-title">各柱详解</div>
     {% for p in result.pillars %}
     <div class="accordion">
-        <button class="accordion-header">
+        <button class="accordion-header" aria-expanded="false">
             {{ p.name }}：{{ p.ganzhi }} ({{ p.nayin }})
             <span style="color:var(--text-light);font-size:0.8rem"> — {{ p.shishen }}</span>
         </button>
@@ -123,6 +123,10 @@
     </div>
     {% endfor %}
 </div>
+
+{% endblock %}
+
+{% block actions %}
 
 <div class="text-center mt-24">
     <a href="/bazi" class="btn btn-secondary">重排命盘</a>

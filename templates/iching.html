@@ -2,28 +2,27 @@
 {% block title %}周易金钱卦{% endblock %}
 
 {% block content %}
-<h1 class="page-title">☯ 周易金钱卦</h1>
-<p class="page-subtitle">三枚铜钱掷六次，本卦变卦定吉凶</p>
+<h1 class="page-title">周易金钱卦</h1>
+<p class="page-subtitle">默念所问之事，掷三枚铜钱，六次成卦。</p>
 
-<div class="card">
-    <div class="card-title">起卦须知</div>
-    <p style="color:var(--text-light);font-size:0.9rem">
-        请先凝神静气，心中默念所问之事。待心平气和，方可掷币起卦。
-        三枚铜钱同时掷出，正面为阳（3分），背面为阴（2分）。
-        总分：6=老阴（变爻），7=少阳，8=少阴，9=老阳（变爻）。
-    </p>
-</div>
+<form class="card ritual" id="tossForm" method="post" action="/iching/result">
+    <div class="coins" aria-hidden="true">
+        {% for i in range(3) %}<span class="coin"></span>{% endfor %}
+    </div>
+    <ol class="progress" aria-label="六爻进度，从初爻到上爻">
+        {% for label in ['初', '二', '三', '四', '五', '上'] %}
+        <li><span>{{ label }}</span><i></i><small>待掷</small></li>
+        {% endfor %}
+    </ol>
+    <p id="resultDisplay" role="status">第一掷，从初爻开始</p>
+    <button type="button" class="btn btn-primary btn-large" id="tossBtn">掷第 1 次 · 共 6 次</button>
+    <noscript>请开启 JavaScript 后逐次掷币。</noscript>
+</form>
 
-<div class="toss-area card" id="tossArea">
-    <div class="coin-display" id="coinArea"></div>
-    <div class="yao-progress" id="yaoProgress"></div>
-    <div id="resultDisplay"></div>
-    <button class="btn btn-primary btn-large mt-16" id="tossBtn">掷第一次（共六次）</button>
-    <form id="tossForm" style="display:none"></form>
-</div>
-
-<div class="card mt-16">
-    <div class="card-title">解卦规则 <span style="font-size:0.8rem;color:var(--text-light)">—— 朱熹《易学启蒙》</span></div>
+<details class="card instructions">
+    <summary>如何读爻与解卦</summary>
+    <p>正面为阳，计 3 分，背面为阴，计 2 分。三枚合计 6 分为老阴，7 分为少阳，8 分为少阴，9 分为老阳。老阴和老阳为变爻。</p>
+    <p>朱熹《易学启蒙》解卦规则</p>
     <ul style="color:var(--text-light);font-size:0.8rem;padding-left:20px;line-height:1.8">
         <li>0变爻 → 本卦卦辞</li>
         <li>1变爻 → 该爻爻辞</li>
@@ -33,5 +32,5 @@
         <li>5变爻 → 变卦不变爻辞</li>
         <li>6变爻 → 乾坤用九/用六，余用变卦卦辞</li>
     </ul>
-</div>
+</details>
 {% endblock %}

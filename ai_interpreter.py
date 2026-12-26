@@ -462,3 +462,23 @@ def get_interpreter():
     if _interpreter is None:
         _interpreter = AIInterpreter()
     return _interpreter
+
+
+class DeferredReading:
+    """仅在本次 HTML 请求内保存解读参数，首段内容输出后再调用模型。"""
+
+    def __init__(self):
+        self.pending = None
+        self.enabled = (bool(os.environ.get("DEEPSEEK_API_KEY"))
+                        and os.environ.get("AI_API_ENABLED", "true").lower() != "false")
+
+    def interpret(self, module, data):
+        self.pending = (module, data)
+        return None
+
+    def resolve(self):
+        try:
+            return get_interpreter().interpret(*self.pending)
+        except Exception:
+            # 页面已开始传输，模型或缓存故障时保留先前输出的基础解读。
+            return None

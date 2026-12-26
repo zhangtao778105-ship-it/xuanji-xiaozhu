@@ -28,14 +28,14 @@ def toss_jiaobei():
     p1 = random.choice(["正", "反"])
     p2 = random.choice(["正", "反"])
     if p1 != p2:
-        return "圣杯", f"一{p1}一反 — 圣杯！观音菩萨应允了。"
+        return "圣杯", "一正一反 — 圣杯！观音菩萨应允了。"
     elif p1 == "正":
         return "笑杯", "两面皆正 — 笑杯。菩萨笑而不答，请再掷一次。"
     else:
         return "阴杯", "两面皆反 — 阴杯。菩萨未允，此签恐非天意。"
 
 
-def full_draw():
+def full_draw(*, ai=None):
     """
     完整抽签流程
     返回: {lot, jiaobei_result, confirmed, attempts}
@@ -60,7 +60,7 @@ def full_draw():
     ai_commentary = None
     try:
         from ai_interpreter import get_interpreter
-        ai = get_interpreter()
+        ai = ai if ai is not None else get_interpreter()
         if ai.enabled:
             ai_data = {
                 "lot": lot,

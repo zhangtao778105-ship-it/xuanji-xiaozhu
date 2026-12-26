@@ -203,7 +203,7 @@ def _yao_name(idx, values=None):
     return f"{pos_names[idx]}{yy}"
 
 
-def _do_reading(values, changing):
+def _do_reading(values, changing, *, ai=None):
     """内部：给定爻值和变爻，完成解卦+AI+静态解读"""
     orig_key = values_to_binary(values)
     changed_vals = calc_changed_hexagram(values, changing)
@@ -215,7 +215,7 @@ def _do_reading(values, changing):
     ai_commentary = None
     try:
         from ai_interpreter import get_interpreter
-        ai = get_interpreter()
+        ai = ai if ai is not None else get_interpreter()
         if ai.enabled:
             orig = interpretation.get("original", {})
             changed = interpretation.get("changed", {})
@@ -254,13 +254,13 @@ def _do_reading(values, changing):
     }
 
 
-def full_reading():
+def full_reading(*, ai=None):
     """完整起卦流程（随机掷币），返回前端需要的所有数据"""
     values, changing = toss_six()
-    return _do_reading(values, changing)
+    return _do_reading(values, changing, ai=ai)
 
 
-def full_reading_from_values(values):
+def full_reading_from_values(values, *, ai=None):
     """
     根据前端传入的六爻值起卦（跳过随机掷币）
     values: [6,7,8,9] × 6，从初爻(0)到上爻(5)
@@ -269,7 +269,7 @@ def full_reading_from_values(values):
     if len(values) != 6 or any(v not in (6, 7, 8, 9) for v in values):
         raise ValueError(f"爻值必须为6个[6,7,8,9]，收到: {values}")
     changing = {i for i, v in enumerate(values) if v in (6, 9)}
-    return _do_reading(values, changing)
+    return _do_reading(values, changing, ai=ai)
 
 
 # 白话点评缓存

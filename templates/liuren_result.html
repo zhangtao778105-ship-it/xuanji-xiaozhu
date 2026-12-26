@@ -2,7 +2,7 @@
 {% block title %}大六壬排盘 — 结果{% endblock %}
 
 {% block content %}
-<h1 class="page-title">📖 大六壬排盘</h1>
+<h1 class="page-title">大六壬排盘</h1>
 <p class="page-subtitle">{{ pan.date }} · {{ pan.shichen }}时 · {{ pan.day_ganzhi }}日</p>
 
 <!-- 基本信息 -->
@@ -139,6 +139,10 @@
     <div style="font-size:0.95rem;line-height:2.2;color:var(--moon-white);white-space:pre-line">{{ pan.interpretation }}</div>
 </div>
 {% endif %}
+
+{% endblock %}
+
+{% block actions %}
 
 <div class="text-center mt-24">
     <a href="/liuren" class="btn btn-secondary">重起一课</a>

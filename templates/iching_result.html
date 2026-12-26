@@ -2,7 +2,7 @@
 {% block title %}卦象结果 — 周易金钱卦{% endblock %}
 
 {% block content %}
-<h1 class="page-title">☯ 卦象已现</h1>
+<h1 class="page-title">卦象已现</h1>
 
 <!-- 卦象展示 -->
 <div class="card">
@@ -63,7 +63,7 @@
     <div class="card-title">卦象详解</div>
 
     <div class="accordion">
-        <button class="accordion-header">卦辞</button>
+        <button class="accordion-header" aria-expanded="false">卦辞</button>
         <div class="accordion-body">
             <p class="interp-text">{{ interpretation.original.gua_ci }}</p>
         </div>
@@ -71,7 +71,7 @@
 
     {% if interpretation.original.tuan_ci %}
     <div class="accordion">
-        <button class="accordion-header">彖辞</button>
+        <button class="accordion-header" aria-expanded="false">彖辞</button>
         <div class="accordion-body">
             <p class="interp-text">{{ interpretation.original.tuan_ci }}</p>
         </div>
@@ -80,7 +80,7 @@
 
     {% if interpretation.original.da_xiang_ci %}
     <div class="accordion">
-        <button class="accordion-header">大象辞</button>
+        <button class="accordion-header" aria-expanded="false">大象辞</button>
         <div class="accordion-body">
             <p class="interp-text">{{ interpretation.original.da_xiang_ci }}</p>
         </div>
@@ -88,7 +88,7 @@
     {% endif %}
 
     <div class="accordion">
-        <button class="accordion-header">六爻爻辞（全文）</button>
+        <button class="accordion-header" aria-expanded="false">六爻爻辞（全文）</button>
         <div class="accordion-body">
             {% for yao in interpretation.original.yao_ci %}
             <div class="interp-block" style="margin:4px 0">
@@ -112,12 +112,6 @@
 <!-- 道长点评 -->
 <div class="card mt-16">
     <div class="card-title">凤年真人详解</div>
-    {% if result.ai_commentary %}
-    <div class="interp-block">
-        <div class="interp-source">AI 智能解卦</div>
-        <div class="interp-text" style="line-height:2.2;white-space:pre-line">{{ result.ai_commentary }}</div>
-    </div>
-    {% else %}
     <div class="interp-block">
         <div class="interp-source">卦象揭示</div>
         {% if result.static_commentary %}
@@ -139,11 +133,14 @@
         </div>
         {% endif %}
     </div>
-    {% endif %}
     <p class="text-light mt-12" style="font-size:0.85rem;text-align:center">
         — 卦象已为道友揭示。易者，变也。吉凶悔吝，生乎动者也。道友请用心参详，谨慎行事。福生无量天尊！
     </p>
 </div>
+
+{% endblock %}
+
+{% block actions %}
 
 <div class="text-center mt-24">
     <a href="/iching" class="btn btn-secondary">再起一卦</a>

@@ -2,7 +2,7 @@
 {% block title %}风水百科{% endblock %}
 
 {% block content %}
-<h1 class="page-title">🏠 风水百科</h1>
+<h1 class="page-title">风水百科</h1>
 <p class="page-subtitle">八宅 · 玄空 · 形法 · 煞气化解</p>
 
 <!-- 八宅 -->
@@ -66,7 +66,7 @@
     {% if key != '概述' %}
     {% if info is mapping and 'description' in info %}
     <div class="accordion">
-        <button class="accordion-header">{{ info.name }} — {{ info.description[:40] }}...</button>
+        <button class="accordion-header" aria-expanded="false">{{ info.name }} — {{ info.description[:40] }}...</button>
         <div class="accordion-body">
             <p>{{ info.description }}</p>
             <p style="color:var(--gold);margin-top:8px">{{ info.口诀 }}</p>
@@ -74,7 +74,7 @@
     </div>
     {% else %}
     <div class="accordion">
-        <button class="accordion-header">{{ key }}（共 {{ info.items() | length }} 类）</button>
+        <button class="accordion-header" aria-expanded="false">{{ key }}（共 {{ info.items() | length }} 类）</button>
         <div class="accordion-body">
             {% for sub, subtext in info.items() %}
             <p><strong style="color:var(--gold)">{{ sub }}</strong>：{{ subtext }}</p>
@@ -91,7 +91,7 @@
     <div class="card-title">常见煞气及化解</div>
     {% for name, info in shaqi.items() %}
     <div class="accordion">
-        <button class="accordion-header">{{ name }} <span style="color:var(--cinnabar);font-size:0.8rem">煞</span></button>
+        <button class="accordion-header" aria-expanded="false">{{ name }} <span style="color:var(--cinnabar);font-size:0.8rem">煞</span></button>
         <div class="accordion-body">
             <p><strong>说明：</strong>{{ info.description }}</p>
             <p style="color:var(--gold);margin-top:8px"><strong>化解：</strong>{{ info.化解 }}</p>

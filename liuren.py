@@ -458,7 +458,7 @@ def calc_liuren_shensha(day_gan, day_zhi, year_zhi, month_zhi):
 # ============================================================
 # 8. 完整排盘
 # ============================================================
-def full_pan(birth_date=None, birth_hour=12):
+def full_pan(birth_date=None, birth_hour=12, *, ai=None):
     """大六壬完整排盘
     birth_date: date 对象（默认今天）
     birth_hour: int 0-23（默认12时）
@@ -557,7 +557,7 @@ def full_pan(birth_date=None, birth_hour=12):
     # AI 深度解读（可插拔）
     try:
         from ai_interpreter import get_interpreter
-        ai = get_interpreter()
+        ai = ai if ai is not None else get_interpreter()
         if ai.enabled:
             ai_data = {
                 "date": pan_result["date"],

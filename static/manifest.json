@@ -4,8 +4,8 @@
   "description": "AI驱动的易经占卜、观音签、八字命盘、大六壬、风水等玄学工具",
   "start_url": "/",
   "display": "standalone",
-  "background_color": "#0F172A",
-  "theme_color": "#1E293B",
+  "background_color": "#09191c",
+  "theme_color": "#09191c",
   "orientation": "portrait",
   "icons": [
     {
