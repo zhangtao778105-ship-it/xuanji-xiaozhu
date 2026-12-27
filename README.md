@@ -26,6 +26,16 @@ python app.py
 - 首页按屏幕宽度选择 WebP 配图。模板引用的 CSS、JS 和图片使用带版本的链接，浏览器可缓存 7 天。掷币和提交结果不缓存。
 - 在仓库根目录执行 `python -m unittest discover -s tests -v` 运行离线回归测试，使用模拟模型，无需配置密钥。
 
+## 八字命盘的农历生日
+
+支持公历 1900-01-01 至 2100-12-31。生日按录入的公历日期查表，年柱、月柱仍沿用原有节气规则。
+`data/lunar_months.json` 每行依次记录初一的公历日期、农历年份、农历月份和是否闰月。运行时离线查询。
+
+- 1901—2100 年采用[香港天文台公历与农历对照表](https://www.hko.gov.hk/tc/gts/time/conversion.htm)，远期月份以本次发布的年表为准。
+- 1900 年采用 [Tilman Aretz 的 1900 年年历](https://www.taiwan-database.net/PDFs/B-LUNAR.pdf#page=17)，含公历 1 月对应的上年腊月。
+
+如需重新生成，将天文台各年[纯文本年历](https://www.hko.gov.hk/tc/gts/time/calendar/text/files/T2027c.txt)保存为按年命名的 UTF-8 文件（1901.txt 至 2100.txt）。在项目根目录执行 `python tools/lunar_calendar.py <年历目录>`，再运行离线测试。
+
 ## 云端部署
 
 - **Render**：`https://xuanji-xiaozhu.onrender.com`

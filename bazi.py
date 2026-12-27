@@ -403,6 +403,16 @@ def analyze_yongshen(pillars, wuxing_counts, day_gan):
 # ============================================================
 # 11. 完整排盘
 # ============================================================
+def _lunar_birthday(birth_date):
+    """生日按公历原日换算，四柱继续按节气单独计算。"""
+    year, month, day, leap = solar_to_lunar(birth_date)
+    month_name = "正 二 三 四 五 六 七 八 九 十 十一 腊".split()[month - 1]
+    day_name = ("初一 初二 初三 初四 初五 初六 初七 初八 初九 初十 "
+                "十一 十二 十三 十四 十五 十六 十七 十八 十九 二十 "
+                "廿一 廿二 廿三 廿四 廿五 廿六 廿七 廿八 廿九 三十").split()[day - 1]
+    return f"{year}年{'闰' if leap else ''}{month_name}月{day_name}"
+
+
 def full_bazi(birth_date, birth_hour, gender="男", *, ai=None):
     """
     完整八字排盘
@@ -460,11 +470,7 @@ def full_bazi(birth_date, birth_hour, gender="男", *, ai=None):
     # 用神
     yongshen = analyze_yongshen(pillars, wx_counts, day_gan)
 
-    # 农历日期
-    try:
-        lunar_year, lunar_month, lunar_day, is_leap = solar_to_lunar(birth_date)
-    except Exception:
-        lunar_year, lunar_month, lunar_day, is_leap = birth_date.year, birth_date.month, birth_date.day, False
+    lunar_date = _lunar_birthday(birth_date)
 
     # 详细分析（确定性叙事流）
     analysis = generate_analysis(pillars, wx_counts, yongshen, shensha, dayun, gender, shengxiao, day_gan, day_zhi, birth_date, birth_hour)
@@ -484,7 +490,7 @@ def full_bazi(birth_date, birth_hour, gender="男", *, ai=None):
                 "dayun": dayun,
                 "day_gan": day_gan,
                 "day_zhi": day_zhi,
-                "lunar_date": f"{'闰' if is_leap else ''}{lunar_month}月{lunar_day}日",
+                "lunar_date": lunar_date,
             }
             ai_text = ai.interpret("bazi", ai_data)
             if ai_text:
@@ -496,7 +502,7 @@ def full_bazi(birth_date, birth_hour, gender="男", *, ai=None):
         "birth_date": birth_date.isoformat(),
         "birth_hour": birth_hour,
         "gender": gender,
-        "lunar_date": f"{'闰' if is_leap else ''}{lunar_month}月{lunar_day}日",
+        "lunar_date": lunar_date,
         "shengxiao": shengxiao,
         "pillars": pillars,
         "wuxing_counts": wx_counts,

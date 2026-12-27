@@ -4,7 +4,8 @@
 {% block content %}
 <h1 class="page-title">命盘已排</h1>
 <p class="page-subtitle">
-    {{ result.birth_date }} · {{ result.lunar_date }}(农历) · 属{{ result.shengxiao }} · {{ result.gender }}命
+    {{ result.birth_date }} · <span style="white-space:nowrap">农历{{ result.lunar_date }}</span>
+    <br>属{{ result.shengxiao }} · {{ result.gender }}命
 </p>
 
 <!-- 四柱八字表 -->
